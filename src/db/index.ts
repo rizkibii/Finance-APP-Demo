@@ -15,9 +15,9 @@ const globalForDb = globalThis as unknown as {
 const queryClient =
   globalForDb.queryClient ?? postgres(connectionString, { prepare: false });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.queryClient = queryClient;
-}
+// Cache di globalThis di semua environment: route/SSR bundle berbeda di production
+// jika tidak, masing-masing membuka koneksi sendiri (berbahaya di hosting dengan limit koneksi).
+globalForDb.queryClient = queryClient;
 
 export const db = drizzle(queryClient, { schema });
 export * from "./schema";

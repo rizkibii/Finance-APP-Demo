@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, users } from "@/db";
+import {
+  SESSION_COOKIE,
+  createSessionValue,
+  sessionCookieOptions,
+} from "@/lib/session";
 
 export async function POST(request: Request) {
   try {
@@ -28,7 +33,9 @@ export async function POST(request: Request) {
 
     const { password: _password, ...userWithoutPassword } = user;
     void _password;
-    return NextResponse.json(userWithoutPassword);
+    const response = NextResponse.json(userWithoutPassword);
+    response.cookies.set(SESSION_COOKIE, createSessionValue(user.id), sessionCookieOptions);
+    return response;
   } catch (error: unknown) {
     console.error("Login error:", error);
     const message = error instanceof Error ? error.message : "Unknown error";

@@ -35,7 +35,7 @@ function LoginContent() {
       login(user);
 
       if (callbackUrl) {
-        router.push(decodeURIComponent(callbackUrl));
+        router.push(callbackUrl.startsWith('/') && !callbackUrl.startsWith('//') ? callbackUrl : '/dashboard');
       } else {
         router.push('/dashboard');
       }
